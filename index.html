@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дважды гав</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Таблица умножения на слух: доберман спрашивает, вы отвечаете голосом.">
+<meta name="theme-color" content="#a9d8e6">
+<meta name="apple-mobile-web-app-title" content="Дважды гав">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<main>
+  <header>
+    <h1>Дважды гав</h1>
+    <div id="bones" aria-hidden="true"></div>
+    <button id="stop" type="button">Закончить</button>
+  </header>
+
+  <section id="stage">
+    <div id="board"><canvas id="digits"></canvas></div>
+    <canvas id="dog" width="32" height="37" aria-hidden="true"></canvas>
+  </section>
+
+  <footer>
+    <div id="timer" aria-hidden="true"></div>
+    <p id="status" role="status"></p>
+    <div id="missed"></div>
+    <div id="keys"></div>
+    <div id="menu">
+      <fieldset><legend>Таблица</legend>
+        <label><input type="radio" name="max" value="10"><span>до 10</span></label>
+        <label><input type="radio" name="max" value="20"><span>до 20</span></label>
+      </fieldset>
+      <fieldset><legend>На ответ</legend>
+        <label><input type="radio" name="sec" value="5"><span>5 секунд</span></label>
+        <label><input type="radio" name="sec" value="10"><span>10 секунд</span></label>
+      </fieldset>
+      <fieldset><legend>Отвечать</legend>
+        <label><input type="radio" name="input" value="voice"><span>голосом</span></label>
+        <label><input type="radio" name="input" value="keys"><span>кнопками</span></label>
+      </fieldset>
+      <button id="play" type="button">Играть</button>
+      <button id="install" type="button" hidden>Установить на телефон</button>
+      <p id="hint" hidden></p>
+    </div>
+  </footer>
+</main>
+<div id="bite" aria-hidden="true"><canvas id="jaw-up"></canvas><canvas id="jaw-down"></canvas></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

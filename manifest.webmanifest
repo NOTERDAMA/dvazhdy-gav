@@ -1,0 +1,11 @@
+{
+  "name": "Дважды гав", "short_name": "Дважды гав", "lang": "ru",
+  "description": "Таблица умножения на слух",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#a9d8e6", "theme_color": "#a9d8e6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
