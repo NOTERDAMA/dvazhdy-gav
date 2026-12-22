@@ -5,8 +5,8 @@ let playing = null;
 
 export function loadVoice() {
   pack ??= Promise.all([
-    fetch('voice/denis.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    fetch('voice/denis.bin').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
+    fetch('voice/dmitri.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch('voice/dmitri.bin').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
   ]).then(([index, data]) => ({ index, data })).catch((e) => { pack = null; throw e; });
   return pack;
 }

@@ -60,7 +60,8 @@ async function doLoad() {
 /** Вызывать по нажатию кнопки, иначе iPhone не даст микрофон. */
 export async function openMic() {
   if (stream?.getAudioTracks()[0]?.readyState === 'live') return;
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  // Подавление эха переводит телефон в режим звонка, и голос звучит глухо. Оно не нужно: пока доберман говорит, микрофон не слушаем.
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
 }
 
 export function connect(ctx) {
