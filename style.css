@@ -38,7 +38,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; min-height: 
 #stop { background: none; padding: 0 0 0 8px; font-size: 16px; }
 #hint { font-size: 15px; text-align: center; font-weight: 500; }
 #keys { display: grid; grid-template-columns: repeat(3, 84px); gap: 8px; }
+#keys { touch-action: none; }
 #keys button { min-height: 52px; font-size: 22px; padding: 0; }
+#keys button:active { background: var(--ink); }
 :focus-visible, label input:focus-visible + span { outline: 3px solid #ffc94a; outline-offset: 2px; }
 [hidden] { display: none !important; }
 body[data-screen=home] :is(#bones, #stop, #timer, #keys, #missed), body[data-screen=game] :is(h1, #menu, #missed), body[data-screen=load] :is(#bones, #timer, #menu, #keys, #missed), body[data-screen=end] :is(h1, #timer, #keys, #install, #hint, fieldset) { display: none; }

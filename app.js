@@ -42,7 +42,9 @@ function home(message) {
 }
 $('timer').innerHTML = '<i></i>'.repeat(BLOCKS);
 $('keys').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '←', 0, 'ОК'].map((k) => `<button type="button" data-k="${k}"${k === '←' ? ' aria-label="Стереть"' : ''}>${k}</button>`).join('');
-$('keys').onclick = (e) => { const k = e.target.dataset?.k; if (k) pressKey?.(k); };
+// Цифру берём сразу при касании: click пропадает, если палец съехал или второй коснулся раньше, чем поднялся первый.
+$('keys').onpointerdown = (e) => { const k = e.target.dataset?.k; if (k && e.button === 0) pressKey?.(k); };
+$('keys').onclick = (e) => { const k = e.target.dataset?.k; if (k && e.detail === 0) pressKey?.(k); }; // экранный диктор
 addEventListener('keydown', (e) => { const k = { Enter: 'ОК', Backspace: '←' }[e.key] ?? (/^\d$/.test(e.key) ? e.key : null); if (k && pressKey) { e.preventDefault(); pressKey(k); } });
 
 // ---------- игра ----------
@@ -98,14 +100,17 @@ async function start() {
     recent.push(key); if (recent.length > ROUND) recent.shift();
 
     mood = 'ask'; status(note); show(''); tick(1);
+    // Можно набирать, не дожидаясь конца вопроса: нажатия отдадим ответу.
+    const early = [];
+    if (mode === 'keys') pressKey = (k) => { early.push(k); status(early.reduce(typeKey, '')); };
     const spoken = await voice.sayQuestion(ctx, q.a, q.b);
     if (!alive()) return;
     note = spoken ? '' : 'Вопрос не прозвучал. Проверьте громкость телефона.';
     if (!spoken) show(`${q.a}×${q.b}`);
     await wait(150);
     if (!alive()) return;
-    mood = 'listen'; status(note);
-    const r = await answer(q.answer, settings.sec, mode, alive);
+    mood = 'listen'; if (!early.length) status(note);
+    const r = await answer(q.answer, settings.sec, mode, alive, early);
     if (!alive()) return;
 
     weights[key] = nextWeight(weights[key], r.ok, r.seconds); save('weights', weights);
@@ -118,7 +123,7 @@ async function start() {
     } else {
       missed.set(key, q);
       if (!again) retry.push({ q, at: n + 3 });
-      status(r.heard == null ? 'Время вышло' : `Время вышло. Я услышал ${r.heard}`);
+      status(r.heard == null ? 'Время вышло' : `Время вышло. ${mode === 'keys' ? 'Вы набрали' : 'Я услышал'} ${r.heard}`);
       await bite();
       if (!alive()) return;
       if (await voice.sayQuestion(ctx, q.a, q.b) && alive()) await voice.sayNumber(ctx, q.answer);
@@ -150,11 +155,13 @@ function tick(left) {
   $('timer').classList.toggle('last', left <= 0.4);
 }
 
+const typeKey = (typed, k) => k === '←' ? typed.slice(0, -1) : k !== 'ОК' && typed.length < 3 ? typed + k : typed;
+
 /** Ждёт верный ответ. Ошибку можно исправить, пока есть время. */
-function answer(right, seconds, mode, alive) {
+function answer(right, seconds, mode, alive, early) {
   return new Promise((done) => {
     let t0 = performance.now(), biting = false;
-    let heard = null, since = 0, speaking = 0, typed = '', firstAt = null;
+    let heard = null, since = 0, speaking = 0, typed = '', firstAt = null, pressed = 0;
     const finish = (ok) => {
       clearInterval(loop); ear.stopListening(); pressKey = null;
       done({ ok, heard, seconds: (firstAt ?? performance.now() - t0) / 1000 });
@@ -167,6 +174,8 @@ function answer(right, seconds, mode, alive) {
       // Промежуточный результат меняется («шесть» → «шестнадцать»), поэтому ждём, пока он устоится.
       if (mode === 'voice' && heard === right && since && now - since >= (canContinue(right) ? 650 : 300)) return finish(true);
       // Начал отвечать вовремя: даём договорить.
+      // Начал набирать вовремя: даём ввести остальные цифры, но не бесконечно.
+      if (typed && now - pressed < 2000 && now - t0 < seconds * 1000 + 4000) return;
       const grace = speaking && now - speaking < 900 ? 1500 : 0;
       if (left <= 0 && now - t0 > seconds * 1000 + grace) finish(false);
     }, 50);
@@ -183,13 +192,13 @@ function answer(right, seconds, mode, alive) {
     if (mode === 'keys') {
       pressKey = (k) => {
         if (biting) return;
-        if (k === '←') typed = typed.slice(0, -1);
-        else if (k !== 'ОК' && typed.length < 3) typed += k;
+        typed = typeKey(typed, k); pressed = performance.now();
         status(typed);
         heard = typed ? Number(typed) : null;
         if (heard === right) return finish(true);
         if (k === 'ОК' && typed) { const n = heard; typed = ''; wrong(n); }
       };
+      early.forEach((k) => pressKey?.(k));
       return;
     }
     const hear = (text, final) => {

@@ -1,5 +1,5 @@
 // Приложение открывается без интернета. Модель речи хранит listen.js в отдельном кэше.
-const CACHE = 'dog-app-v3';
+const CACHE = 'dog-app-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'logic.js', 'sprite.js', 'listen.js', 'voice.js', 'vosk.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'voice/dmitri.json', 'voice/dmitri.bin'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
